@@ -1,0 +1,1371 @@
+:root {
+  --bg: #0f1419;
+  --panel: #1a2332;
+  --panel-2: #243044;
+  --border: #2f3f56;
+  --text: #e8eef7;
+  --muted: #8b9bb4;
+  --accent: #5b9dff;
+  --pink: #ff6b9d;
+  --green: #3ecf8e;
+  --gold: #f0c14b;
+  --danger: #ff6b6b;
+  --warn: #ffb020;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  font-family: 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.35;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  background:
+    radial-gradient(900px 480px at 50% -20%, #1a2a4a 0%, transparent 55%),
+    radial-gradient(700px 400px at 100% 10%, #3a1a3a 0%, transparent 45%),
+    var(--bg);
+  touch-action: manipulation;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 0.45rem 0.65rem;
+  transition: 0.12s ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+button.primary {
+  background: linear-gradient(135deg, #3d7eff, #6a5cff);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+button.danger {
+  background: linear-gradient(135deg, #c23b3b, #ff6b6b);
+  border-color: transparent;
+}
+
+button.pink {
+  background: linear-gradient(135deg, #c23a70, #ff6b9d);
+  border-color: transparent;
+}
+
+button.ghost {
+  background: transparent;
+}
+
+/* ========== 标题页：竖屏一屏 ========== */
+.title-screen {
+  height: 100dvh;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(12px, var(--safe-top)) 14px max(12px, var(--safe-bottom));
+  overflow: hidden;
+}
+
+.title-card {
+  width: min(420px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  background: rgba(26, 35, 50, 0.95);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.25rem 1.1rem;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.title-card h1 {
+  margin: 0 0 0.35rem;
+  font-size: 1.45rem;
+  letter-spacing: 0.03em;
+}
+
+.title-card .subtitle {
+  color: var(--muted);
+  margin: 0 0 1rem;
+  font-size: 0.88rem;
+}
+
+.title-card .hero-mini {
+  width: 88px;
+  height: 100px;
+  margin: 0 auto 0.75rem;
+}
+
+.title-heroes {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 auto 0.5rem;
+}
+
+.title-hero-img {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.title-loop {
+  display: none; /* 预留：需要时改 block 可播立绘循环 */
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 18px;
+  margin: 0 auto 0.5rem;
+}
+
+.title-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.title-actions button {
+  min-height: 46px;
+  font-size: 1rem;
+}
+
+.title-tips {
+  margin-top: 0.9rem;
+  text-align: left;
+  color: var(--muted);
+  font-size: 0.78rem;
+  background: rgba(0, 0, 0, 0.22);
+  border-radius: 12px;
+  padding: 0.65rem 0.75rem;
+  line-height: 1.45;
+}
+
+/* ========== 主界面：竖屏固定视口 ========== */
+.game-shell {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  height: 100dvh;
+  height: 100vh;
+  padding:
+    max(6px, var(--safe-top))
+    max(8px, var(--safe-left))
+    max(6px, var(--safe-bottom))
+    max(8px, var(--safe-right));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+}
+
+/* 布局顺序：顶栏 → Tab → 内容 → 日志 */
+.game-shell > .topbar {
+  order: 1;
+}
+.game-shell > .mobile-tabs {
+  order: 2;
+}
+.game-shell > .tab-content {
+  order: 3;
+}
+.game-shell > .toast-stack {
+  order: 4;
+}
+
+/* TopBar：信息完整展示，不截断关键数字 */
+.topbar {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 8px 7px;
+}
+
+.topbar-row1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.topbar .brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+}
+
+.brand-name {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.brand-age {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.brand-sick {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #1a0a0a;
+  background: var(--danger);
+  border-radius: 999px;
+  padding: 1px 6px;
+}
+
+.topbar .topbar-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.topbar .topbar-actions button {
+  padding: 5px 8px;
+  font-size: 0.72rem;
+  min-height: 30px;
+}
+
+.topbar .recharge-btn {
+  font-weight: 700;
+  background: linear-gradient(135deg, #c9a227, #f0c14b);
+  color: #1a1408;
+  border-color: transparent;
+}
+
+.topbar .recharge-btn:disabled {
+  opacity: 0.4;
+  filter: grayscale(0.4);
+}
+
+/* 现金 / 彩礼：大号完整显示 */
+.topbar-money {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 6px;
+}
+
+.money-block {
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 8px;
+  min-width: 0;
+}
+
+.money-block.bride {
+  border-color: rgba(240, 193, 75, 0.35);
+}
+
+.money-label {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.money-value {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1.2;
+  word-break: break-all;
+}
+
+.money-block.debt {
+  border-color: rgba(255, 107, 107, 0.45);
+}
+
+.money-value.debt {
+  color: var(--danger);
+}
+
+.money-sub {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.bride-track {
+  margin-top: 5px;
+  height: 5px;
+  background: #0c121a;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.bride-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f0c14b, #ffe08a);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+/* 好感 / 四维 / 技能 / 火炬 */
+.topbar-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+}
+
+.stat-chip {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.22);
+  border-radius: 8px;
+  padding: 5px 7px;
+  min-width: 0;
+}
+
+.stat-chip.aff {
+  border: 1px solid rgba(255, 107, 157, 0.35);
+  background: rgba(255, 107, 157, 0.1);
+}
+
+.stat-k {
+  font-size: 0.68rem;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.stat-v {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text);
+  text-align: right;
+  word-break: break-word;
+}
+
+.stat-chip.aff .stat-v {
+  color: var(--pink);
+  font-size: 0.88rem;
+}
+
+/* Tab 内容区：占满顶栏与日志之间的全部空间 */
+.tab-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tab-pane {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 装备 / 资产：外层锁高度，内层面板负责滚动 */
+.tab-pane-scroll {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.tab-pane-action {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.main-grid {
+  display: none;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px;
+  min-height: 0;
+}
+
+/* 人物页：立绘面板占满 tab */
+.tab-pane .center-stage {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.panel h3 {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.center-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  padding: 6px 8px 8px !important;
+}
+
+.portrait {
+  width: 72px;
+  height: 88px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.portrait.art {
+  width: 88px;
+  height: 88px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid rgba(91, 157, 255, 0.35);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.portrait.art.low-health {
+  border-color: rgba(255, 107, 107, 0.55);
+  filter: saturate(0.75);
+}
+
+.portrait.art.happy {
+  border-color: rgba(62, 207, 142, 0.5);
+}
+
+.portrait-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.xiaomei-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.xiaomei-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(255, 107, 157, 0.55);
+}
+
+.portrait .body {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 48px;
+  background: linear-gradient(180deg, #4a6fa5, #2c4060);
+  border-radius: 14px 14px 10px 10px;
+}
+
+.portrait .head {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #f0c9a0, #d4a574);
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+}
+
+.portrait.low-health .body {
+  background: linear-gradient(180deg, #6a4a4a, #3a2828);
+}
+
+.portrait.happy .body {
+  background: linear-gradient(180deg, #4a8f7a, #2c5a4a);
+}
+
+.hero-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+
+.xiaomei-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: rgba(255, 107, 157, 0.12);
+  border: 1px solid rgba(255, 107, 157, 0.35);
+  color: var(--pink);
+  border-radius: 999px;
+  padding: 0.12rem 0.5rem;
+  font-size: 0.72rem;
+}
+
+.stat-bars {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 36px 1fr 44px;
+  gap: 4px;
+  align-items: center;
+  font-size: 0.72rem;
+}
+
+.bar-row > span:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bar-row .label {
+  color: var(--muted);
+  text-align: left;
+}
+
+.bar-track {
+  height: 7px;
+  background: #0c121a;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+.bar-fill.health {
+  background: linear-gradient(90deg, #ff6b6b, #ff8e53);
+}
+.bar-fill.energy {
+  background: linear-gradient(90deg, #5b9dff, #7ad3ff);
+}
+.bar-fill.mood {
+  background: linear-gradient(90deg, #f0c14b, #ffe08a);
+}
+.bar-fill.affection {
+  background: linear-gradient(90deg, #ff6b9d, #ffb3cc);
+}
+
+.eff-stats {
+  display: flex;
+  gap: 0.9rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.eff-stats span b {
+  color: var(--text);
+  margin: 0 2px;
+}
+
+.eff-sub {
+  font-style: normal;
+  font-size: 0.65rem;
+  color: var(--muted);
+  opacity: 0.85;
+  margin-left: 2px;
+}
+
+.info-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.info-grid b {
+  color: var(--gold);
+  font-weight: 600;
+  margin-left: 2px;
+}
+
+.goal-line {
+  font-size: 0.7rem;
+  color: var(--muted);
+  line-height: 1.35;
+  text-align: center;
+  width: 100%;
+  word-break: break-word;
+}
+
+.propose-banner {
+  background: rgba(255, 107, 157, 0.15);
+  border: 1px solid var(--pink);
+  color: var(--pink);
+  border-radius: 8px;
+  padding: 0.2rem 0.5rem;
+  font-weight: 600;
+  font-size: 0.72rem;
+  animation: pulse 1.6s infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.health-warn {
+  color: var(--danger);
+  font-weight: 600;
+  font-size: 0.72rem;
+}
+
+/* 底部 Tab */
+.mobile-tabs {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+  order: 0;
+}
+
+.mobile-tabs button {
+  flex: 1;
+  min-height: 38px;
+  font-size: 0.8rem;
+  padding: 0.35rem 0.25rem;
+}
+
+.mobile-tabs button.active {
+  background: var(--accent);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* 装备 / 资产：在 tab-pane 内完整展示并可滚动 */
+.side-panel {
+  display: none;
+}
+
+.side-panel.show-mobile {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  max-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.side-panel.show-mobile > h3 {
+  flex-shrink: 0;
+  margin: 0 0 8px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+  padding-bottom: 4px;
+}
+
+.equip-list,
+.asset-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.slot-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.35rem;
+  align-items: flex-start;
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 8px;
+  padding: 0.4rem 0.5rem;
+  font-size: 0.8rem;
+  min-width: 0;
+}
+
+.slot-row > span:last-child {
+  text-align: right;
+  min-width: 0;
+  flex: 1 1 auto;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.slot-row .slot-name {
+  color: var(--muted);
+  min-width: 2.4rem;
+  flex-shrink: 0;
+}
+
+/* 行动区：在 tab-content 内占满高度 */
+.action-dock {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 6px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.action-dock.hide-mobile {
+  display: none;
+}
+
+.action-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.action-tabs button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 34px;
+  font-size: 0.78rem;
+  padding: 0.3rem 0.2rem;
+}
+
+.action-tabs button.active {
+  background: var(--accent);
+  border-color: transparent;
+  color: #fff;
+}
+
+.action-grid {
+  flex: 1 1 auto;
+  min-height: 140px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  align-content: start;
+  box-sizing: border-box;
+}
+
+.action-grid button {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  min-height: 52px;
+  padding: 0.35rem 0.3rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12rem;
+  font-size: 0.76rem;
+  line-height: 1.15;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.action-grid button .action-name {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.action-grid button .sub {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  font-size: 0.6rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.action-hint {
+  display: none;
+}
+
+.invest-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 4px;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.invest-row .invest-label {
+  font-size: 0.72rem;
+  color: var(--muted);
+  flex: 0 0 auto;
+}
+
+.invest-row button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 36px;
+  font-size: 0.75rem;
+}
+
+/* 日志：单行条 */
+.toast-stack {
+  flex-shrink: 0;
+  background: #0c121a;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 8px;
+  max-height: 48px;
+  overflow: hidden;
+  font-size: 0.74rem;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.toast-stack .line {
+  white-space: normal;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  border: none;
+  padding: 0;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+/* Modal：竖屏全宽，内容可滚 */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 50;
+  padding: 0;
+  padding-bottom: var(--safe-bottom);
+}
+
+/* 二次确认 / 结果弹层：必须压在火炬、商店等面板之上 */
+.modal-backdrop.modal-on-top {
+  z-index: 100;
+}
+
+.event-result-title {
+  color: var(--text) !important;
+  font-weight: 600;
+  font-size: 0.95rem !important;
+  margin: 0 0 6px !important;
+}
+
+.event-result-choice {
+  font-size: 0.88rem !important;
+  margin: 0 0 10px !important;
+}
+
+.event-result-box {
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.event-result-box-label {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.event-result-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.event-result-list li {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.event-result-list li.pos {
+  color: var(--green);
+  background: rgba(62, 207, 142, 0.1);
+}
+
+.event-result-list li.neg {
+  color: var(--danger);
+  background: rgba(255, 107, 107, 0.1);
+}
+
+.event-option-preview {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--muted);
+  font-weight: 400;
+  margin-top: 3px;
+  line-height: 1.3;
+}
+
+.modal {
+  width: 100%;
+  max-width: 480px;
+  /* 明确高度上限，避免内容把中间区撑死导致无法滚动 */
+  max-height: min(88dvh, 88vh);
+  height: min(88dvh, 88vh);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px 16px 0 0;
+  padding: 0;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.modal.wide {
+  width: 100%;
+  max-width: 480px;
+}
+
+/* 结果 / 确认类短弹窗：高度随内容，避免被拉满屏 */
+.modal.modal-compact {
+  height: auto;
+  max-height: min(88dvh, 88vh);
+}
+
+.event-modal {
+  position: relative;
+}
+
+.event-bg {
+  height: 120px;
+  flex-shrink: 0;
+  background-size: cover;
+  background-position: center;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+.event-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 30%, rgba(26, 35, 50, 0.95));
+}
+
+.event-body {
+  position: relative;
+  z-index: 1;
+}
+
+/* 可滚动正文；底部按钮不进这里
+ * 注意：flex 1 1 0 仅适用于「固定高度」的全屏弹窗（火炬/商店）
+ * compact 弹窗父级 height:auto，若 body 仍用 basis:0 会塌成 0 高度（看不见）
+ */
+.modal-body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 0.9rem 0.85rem 0.5rem;
+}
+
+.modal.modal-compact .modal-body {
+  flex: 0 1 auto;
+  min-height: auto;
+  max-height: min(70dvh, 70vh);
+  overflow-y: auto;
+}
+
+.modal h2 {
+  margin: 0 0 0.45rem;
+  font-size: 1.05rem;
+}
+
+.modal p {
+  color: var(--muted);
+  margin: 0.3rem 0;
+  font-size: 0.85rem;
+}
+
+.modal .preview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem 0.6rem;
+  margin: 0.6rem 0;
+  font-size: 0.85rem;
+}
+
+/* 固定在弹窗底部，不随内容滚动 */
+.modal-actions {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: stretch;
+  margin: 0;
+  padding: 0.65rem 0.85rem calc(0.75rem + var(--safe-bottom));
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+  z-index: 2;
+}
+
+.modal-actions button {
+  flex: 1;
+  min-height: 44px;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  /* 网格本身不截断滚动，交给 .modal-body */
+  max-height: none;
+  overflow: visible;
+  min-width: 0;
+}
+
+.shop-card {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  font-size: 0.8rem;
+}
+
+.shop-card .price {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.shop-card .shop-slot {
+  color: var(--accent);
+  font-size: 0.72rem;
+}
+
+.shop-card .shop-desc {
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
+
+.shop-bonuses {
+  list-style: none;
+  margin: 0;
+  padding: 0.3rem 0.4rem;
+  background: rgba(91, 157, 255, 0.1);
+  border: 1px solid rgba(91, 157, 255, 0.25);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.shop-bonuses li {
+  font-size: 0.72rem;
+  color: var(--green);
+  line-height: 1.25;
+}
+
+.shop-bonuses li::before {
+  content: '· ';
+  color: var(--accent);
+}
+
+.shop-card button {
+  min-height: 36px;
+  font-size: 0.75rem;
+  margin-top: auto;
+}
+
+/* 赌卡押注：2×2 网格，文字不撑破宽度 */
+.shop-card .stake-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 4px;
+}
+
+.shop-card .stake-btn {
+  margin-top: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0.3rem 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1.15;
+}
+
+.shop-card .stake-btn .sub {
+  font-size: 0.6rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.75);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.shop-card .invest-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.shop-card .invest-row button {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  font-size: 0.68rem;
+  padding: 0.3rem 0.15rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.ending-screen {
+  height: 100dvh;
+  height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  overflow: auto;
+}
+
+.ending-card {
+  width: min(420px, 100%);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.25rem;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.ending-card h1 {
+  margin: 0 0 0.5rem;
+  color: var(--gold);
+  font-size: 1.35rem;
+}
+
+.ending-face {
+  width: 96px;
+  height: 96px;
+  border-radius: 22px;
+  object-fit: cover;
+  margin: 0 auto 0.65rem;
+  display: block;
+  border: 2px solid rgba(240, 193, 75, 0.45);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.ending-stats {
+  text-align: left;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
+  padding: 0.7rem 0.85rem;
+  margin: 0.75rem 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* 桌面加宽时居中模拟手机框 */
+@media (min-width: 520px) {
+  body {
+    display: flex;
+    justify-content: center;
+  }
+
+  #root {
+    width: 100%;
+    max-width: 430px;
+    box-shadow: 0 0 0 1px var(--border), 0 12px 48px rgba(0, 0, 0, 0.45);
+  }
+
+  .game-shell {
+    max-width: 430px;
+  }
+
+  .modal-backdrop {
+    align-items: center;
+    padding: 12px;
+  }
+
+  .modal {
+    border-radius: 16px;
+    max-height: min(85vh, 720px);
+    height: min(85vh, 720px);
+  }
+
+  .modal.modal-compact {
+    height: auto;
+    max-height: min(85vh, 720px);
+  }
+
+  .modal.modal-compact .modal-body {
+    max-height: min(65vh, 560px);
+  }
+
+  .modal-actions {
+    padding-bottom: 0.75rem;
+    border-radius: 0 0 16px 16px;
+  }
+}
+
+/* 很矮的屏：再压立绘，但顶栏信息不隐藏 */
+@media (max-height: 700px) {
+  .portrait {
+    width: 56px;
+    height: 68px;
+  }
+
+  .portrait .body {
+    width: 32px;
+    height: 38px;
+  }
+
+  .portrait .head {
+    width: 28px;
+    height: 28px;
+    font-size: 0.9rem;
+  }
+
+  .action-grid button {
+    min-height: 46px;
+    font-size: 0.72rem;
+  }
+
+  .topbar-stats {
+    gap: 3px;
+  }
+
+  .stat-chip {
+    padding: 4px 6px;
+  }
+}
+
+@media (max-height: 600px) {
+  .portrait {
+    display: none;
+  }
+
+  .info-grid {
+    font-size: 0.68rem;
+  }
+}
