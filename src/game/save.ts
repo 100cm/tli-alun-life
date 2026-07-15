@@ -31,6 +31,8 @@ function migrate(data: SaveGame): SaveGame {
     data.flags.weeklyQuizCount ??= 0
     data.flags.weeklyRepairWeek ??= -1
     data.flags.weeklyRepairCount ??= 0
+    data.flags.weeklyGambleWeek ??= -1
+    data.flags.weeklyGambleCount ??= 0
   }
   return data
 }

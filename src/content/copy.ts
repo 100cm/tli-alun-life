@@ -48,7 +48,7 @@ export const CONFIRM_HINTS: Partial<Record<ActionId, string>> = {
   labor_train_char:
     '肝角色等级。角色越强，挖装与赌卡期望越高。有等级上限，满级后无法再练。',
   labor_gamble_card:
-    '十赌九输。赢时收回含本金最多 ¥10 万；输了血本无归还可能折寿。',
+    '十赌九输。赢时收回含本金最多 ¥10 万；每周限 1 次，结束后冷却 4 周，无法打工赌卡连刷。',
   labor_grind_week:
     '怒肝一周：基础 ¥3,000 × 收益乘区。约 10% 概率肝出极品道具（≈一千块）。稳，费精力。',
   labor_repair_car:

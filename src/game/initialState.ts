@@ -76,6 +76,8 @@ export function createNewGame(seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0)
       weeklyQuizCount: 0,
       weeklyRepairWeek: -1,
       weeklyRepairCount: 0,
+      weeklyGambleWeek: -1,
+      weeklyGambleCount: 0,
     },
     stats: {
       actionCount: 0,

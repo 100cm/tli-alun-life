@@ -1,5 +1,7 @@
 import { ACTION_NAMES } from '../content/copy'
 import {
+  GAMBLE_COOLDOWN_WEEKS,
+  GAMBLE_PER_WEEK,
   REPAIR_PER_WEEK,
   TORCH_CHAR_LEVEL_CAP,
   TORCH_MIN_MOOD,
@@ -36,7 +38,15 @@ export function TorchModal() {
   const repairGate = gate('labor_repair_car')
   const farmGate = gate('labor_farm_gear')
   const trainGate = gate('labor_train_char')
+  const gambleGate = gate('labor_gamble_card', { gambleStake: 3000 })
   const repairWeek = weeklyRemaining(state, 'repair')
+  const gambleWeek = weeklyRemaining(state, 'gamble')
+  const gambleCdAt = state.cooldowns.labor_gamble_card
+  const gambleOnCd =
+    gambleCdAt != null && state.globalWeek < gambleCdAt
+  const gambleCdLeft = gambleOnCd
+    ? gambleCdAt - state.globalWeek
+    : 0
 
   return (
     <div className="modal-backdrop" onClick={closeTorchPanel}>
@@ -213,16 +223,22 @@ export function TorchModal() {
             </button>
           </div>
 
-          {/* 赌卡 */}
+          {/* 赌卡：每周限次 + 冷却，防打工刷钱 */}
           <div className="shop-card">
             <strong>{ACTION_NAMES.labor_gamble_card}</strong>
             <span className="price" style={{ color: 'var(--danger)' }}>
-              十赌九输
+              十赌九输 · 本周 {gambleWeek.left}/{GAMBLE_PER_WEEK}
+              {gambleOnCd ? ` · 冷却${gambleCdLeft}周` : ''}
             </span>
             <span style={{ color: 'var(--muted)', fontSize: '0.8rem' }}>
-              10% 赢（收回最多 {formatMoney(GAMBLE_WIN_CAP)} 含本金），90%
-              输光还折寿。
+              10% 赢（最多 {formatMoney(GAMBLE_WIN_CAP)}）· 每周 {GAMBLE_PER_WEEK}{' '}
+              次 · 结束后冷却 {GAMBLE_COOLDOWN_WEEKS} 周，不能打工赌卡连刷。
             </span>
+            {!gambleGate.ok && (
+              <span style={{ color: 'var(--danger)', fontSize: '0.75rem' }}>
+                {gambleGate.reason}
+              </span>
+            )}
             <div className="stake-grid">
               {GAMBLE_STAKES.map((stake) => {
                 const g = gate('labor_gamble_card', { gambleStake: stake })
@@ -243,7 +259,16 @@ export function TorchModal() {
                       requestAction('labor_gamble_card', { gambleStake: stake })
                     }
                   >
-                    {short}
+                    <span>{short}</span>
+                    {!g.ok && (
+                      <span style={{ fontSize: '0.65rem', opacity: 0.85 }}>
+                        {g.reason.includes('冷却')
+                          ? '冷却中'
+                          : g.reason.includes('上限')
+                            ? '本周满'
+                            : '不可用'}
+                      </span>
+                    )}
                   </button>
                 )
               })}

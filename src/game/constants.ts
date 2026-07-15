@@ -34,6 +34,10 @@ export const CHAT_PER_WEEK = 3
 /** 世界杯体彩：每周 1 次 */
 export const QUIZ_PER_WEEK = 1
 export const REPAIR_PER_WEEK = 4
+/** 赌卡：每周最多几次（再叠加冷却，打断打工↔赌卡刷钱） */
+export const GAMBLE_PER_WEEK = 1
+/** 赌卡：每次结束后冷却周数（从结算后的 globalWeek 起算） */
+export const GAMBLE_COOLDOWN_WEEKS = 4
 
 /** 打工基础薪（已上调） */
 export const WORK_NORMAL_BASE = 8000

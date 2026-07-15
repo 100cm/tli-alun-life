@@ -41,6 +41,8 @@ import {
   AGE_CAP,
   BRIDE_TARGET,
   CHAT_PER_WEEK,
+  GAMBLE_COOLDOWN_WEEKS,
+  GAMBLE_PER_WEEK,
   GYM_COOLDOWN_WEEKS,
   GYM_COST,
   GYM_ENERGY_MAX_CAP,
@@ -161,11 +163,12 @@ export function resolveEnding(
   return 'ending_too_old'
 }
 
-type WeeklyKind = 'chat' | 'quiz' | 'repair'
+type WeeklyKind = 'chat' | 'quiz' | 'repair' | 'gamble'
 
 function weeklyLimitOf(kind: WeeklyKind) {
   if (kind === 'chat') return CHAT_PER_WEEK
   if (kind === 'quiz') return QUIZ_PER_WEEK
+  if (kind === 'gamble') return GAMBLE_PER_WEEK
   return REPAIR_PER_WEEK
 }
 
@@ -175,13 +178,17 @@ function getWeeklyCount(state: SaveGame, kind: WeeklyKind): number {
       ? state.flags.weeklyChatWeek
       : kind === 'quiz'
         ? state.flags.weeklyQuizWeek
-        : state.flags.weeklyRepairWeek
+        : kind === 'gamble'
+          ? state.flags.weeklyGambleWeek
+          : state.flags.weeklyRepairWeek
   const count =
     kind === 'chat'
       ? state.flags.weeklyChatCount
       : kind === 'quiz'
         ? state.flags.weeklyQuizCount
-        : state.flags.weeklyRepairCount
+        : kind === 'gamble'
+          ? state.flags.weeklyGambleCount
+          : state.flags.weeklyRepairCount
   if (week !== state.globalWeek) return 0
   return count ?? 0
 }
@@ -194,7 +201,13 @@ function canUseWeekly(
   const used = getWeeklyCount(state, kind)
   if (used >= max) {
     const label =
-      kind === 'chat' ? '微信聊天' : kind === 'quiz' ? '世界杯体彩' : '火炬修车'
+      kind === 'chat'
+        ? '微信聊天'
+        : kind === 'quiz'
+          ? '世界杯体彩'
+          : kind === 'gamble'
+            ? '赌卡'
+            : '火炬修车'
     return { ok: false, reason: `本周${label}已达上限（${max}次）` }
   }
   return { ok: true }
@@ -222,6 +235,12 @@ function consumeWeekly(state: SaveGame, kind: WeeklyKind) {
       state.flags.weeklyQuizCount = 0
     }
     state.flags.weeklyQuizCount += 1
+  } else if (kind === 'gamble') {
+    if (state.flags.weeklyGambleWeek !== state.globalWeek) {
+      state.flags.weeklyGambleWeek = state.globalWeek
+      state.flags.weeklyGambleCount = 0
+    }
+    state.flags.weeklyGambleCount += 1
   } else {
     if (state.flags.weeklyRepairWeek !== state.globalWeek) {
       state.flags.weeklyRepairWeek = state.globalWeek
@@ -653,9 +672,12 @@ export function canPerform(
       if (!(GAMBLE_STAKES as readonly number[]).includes(stake))
         return { ok: false, reason: '无效注额' }
       if (state.player.money < stake) return { ok: false, reason: '现金不足' }
-      if (state.player.health < 25) return { ok: false, reason: '健康≥25 才能赌卡' }
+      if (state.player.health < 30) return { ok: false, reason: '健康≥30 才能赌卡' }
       if (!canAffordEnergy(state, 20)) return { ok: false, reason: '精力不足' }
-      return { ok: true }
+      // 冷却 + 每周上限：打断打工↔赌卡无限刷
+      const cd = cooldownReady(state, actionId)
+      if (!cd.ok) return cd
+      return canUseWeekly(state, 'gamble')
     }
     case 'side_hustle':
       if (effectiveDignity(state) < 25)
@@ -856,13 +878,17 @@ export function previewAction(
       const stake = params.gambleStake ?? 3000
       const mul = torchPayMul(state)
       const winPay = gambleWinPrize(stake, mul)
+      const gLeft = weeklyRemaining(state, 'gamble')
       weeksNormal = 1
       weeksBurn = 1
       moneyDelta = `注 ${stake} → 10% 收回约 ¥${winPay.toLocaleString()} / 90% 输光`
       healthDelta = '输：-8 / 赢：-2'
       energyDelta = `-${Math.floor(20 * mods.energyCostMul)}`
       notes.push(`十赌九输；赢时收回上限 ¥${GAMBLE_WIN_CAP.toLocaleString()}（含本金）`)
-      notes.push('赢时仍可能折寿 1 周')
+      notes.push(
+        `本周剩余 ${gLeft.left}/${gLeft.max} 次 · 结束后冷却 ${GAMBLE_COOLDOWN_WEEKS} 周`,
+      )
+      notes.push('不可打工赌卡无限刷：冷却期间只能老实搬砖/打工')
       break
     }
     case 'side_hustle': {
@@ -1570,10 +1596,15 @@ export function performAction(
     }
     case 'labor_gamble_card': {
       const stake = params.gambleStake ?? 3000
+      consumeWeekly(state, 'gamble')
       state.player.money -= stake
       spendEnergy(state, 20)
       const mul = torchPayMul(state)
       const win = rng.next() < 0.1 // 十赌九输
+      const cdTips = [
+        `赌卡冷却 ${GAMBLE_COOLDOWN_WEEKS} 周（无法打工赌卡连刷）`,
+        `本周赌卡 ${getWeeklyCount(state, 'gamble')}/${GAMBLE_PER_WEEK} 次`,
+      ]
       if (win) {
         const prize = gambleWinPrize(stake, mul)
         const capped = prize >= GAMBLE_WIN_CAP
@@ -1590,6 +1621,12 @@ export function performAction(
         const tip = maybeQuip(QUIP.gamble_win, rng.next(), 0.9)
         if (tip) toasts.push(tip)
         advanceTime(state, 1, toasts)
+        // 冷却从推进后的周数起算
+        state.cooldowns.labor_gamble_card =
+          state.globalWeek + GAMBLE_COOLDOWN_WEEKS
+        toasts.push(
+          `赌卡冷却中：${GAMBLE_COOLDOWN_WEEKS} 周内不能再赌（约第 ${state.cooldowns.labor_gamble_card} 周可再赌）`,
+        )
         tryCatchSick(state, rng, toasts, 0.06)
         actionResult = {
           title: '赌卡 · 暴击！',
@@ -1602,9 +1639,13 @@ export function performAction(
             row('收回', fmtSignedMoney(prize), 'good'),
             row('净赚', fmtSignedMoney(prize - stake), 'gold'),
             row('单次上限', `¥${GAMBLE_WIN_CAP.toLocaleString()}`, 'muted'),
+            row('冷却', `${GAMBLE_COOLDOWN_WEEKS} 周`, 'bad'),
             row('当前现金', `¥${Math.floor(state.player.money).toLocaleString('zh-CN')}`, 'gold'),
           ],
-          tips: capped ? ['已触发赌卡赢取上限（含本金最多 10 万）'] : undefined,
+          tips: [
+            ...(capped ? ['已触发赌卡赢取上限（含本金最多 10 万）'] : []),
+            ...cdTips,
+          ],
         }
       } else {
         const hLoss = Math.max(
@@ -1621,6 +1662,11 @@ export function performAction(
         const tip = maybeQuip(QUIP.gamble_lose, rng.next(), 0.9)
         if (tip) toasts.push(tip)
         advanceTime(state, 2, toasts, { normalWeeks: 1, burnWeeks: 1 })
+        state.cooldowns.labor_gamble_card =
+          state.globalWeek + GAMBLE_COOLDOWN_WEEKS
+        toasts.push(
+          `赌卡冷却中：${GAMBLE_COOLDOWN_WEEKS} 周内不能再赌`,
+        )
         tryCatchSick(state, rng, toasts, 0.14)
         actionResult = {
           title: '赌卡 · 寄了',
@@ -1630,8 +1676,10 @@ export function performAction(
             row('损失', fmtSignedMoney(-stake), 'bad'),
             row('健康', fmtSigned(-hLoss), 'bad'),
             row('心情', '-10', 'bad'),
+            row('冷却', `${GAMBLE_COOLDOWN_WEEKS} 周`, 'bad'),
             row('当前现金', `¥${Math.floor(state.player.money).toLocaleString('zh-CN')}`, 'gold'),
           ],
+          tips: cdTips,
         }
       }
       state.player.skillCounters.labor += 1

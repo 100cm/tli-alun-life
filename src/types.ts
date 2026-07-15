@@ -133,6 +133,8 @@ export interface QuestFlags {
   weeklyQuizCount: number
   weeklyRepairWeek: number
   weeklyRepairCount: number
+  weeklyGambleWeek: number
+  weeklyGambleCount: number
 }
 
 export interface RunStats {
