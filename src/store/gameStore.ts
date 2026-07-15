@@ -123,20 +123,29 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   continueGame: () => {
-    const state = loadGame()
-    if (!state) return
-    set({
-      state,
-      confirm: null,
-      investResult: null,
-      rechargeResult: null,
-      eventResult: null,
-      chatResult: null,
-      actionResult: null,
-      brideModal: null,
-      hasSave: true,
-    })
-    get().pushLogs(['读档成功，继续追美之路。'])
+    void (async () => {
+      const state = await loadGame()
+      if (!state) {
+        // 密封存档解密失败（常见于篡改）或损坏
+        get().pushLogs([
+          '读档失败：存档已加密，可能被篡改或已损坏。可清除后重新开始。',
+        ])
+        set({ hasSave: hasSave() })
+        return
+      }
+      set({
+        state,
+        confirm: null,
+        investResult: null,
+        rechargeResult: null,
+        eventResult: null,
+        chatResult: null,
+        actionResult: null,
+        brideModal: null,
+        hasSave: true,
+      })
+      get().pushLogs(['读档成功，继续追美之路。'])
+    })()
   },
 
   pushLogs: (texts) => {
