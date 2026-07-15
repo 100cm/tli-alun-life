@@ -7,6 +7,8 @@ import {
 import { weeklyRemaining } from '../game/engine'
 import {
   FARM_INVEST,
+  GAMBLE_STAKES,
+  GAMBLE_WIN_CAP,
   HIRE_TIERS,
   formatMoney,
   moodIncomeMul,
@@ -15,8 +17,6 @@ import {
 } from '../game/formulas'
 import { useGameStore } from '../store/gameStore'
 import type { HireTier } from '../types'
-
-const GAMBLE_STAKES = [3000, 10000, 30000, 80000] as const
 
 export function TorchModal() {
   const state = useGameStore((s) => s.state)
@@ -220,7 +220,8 @@ export function TorchModal() {
               十赌九输
             </span>
             <span style={{ color: 'var(--muted)', fontSize: '0.8rem' }}>
-              10% 暴富，90% 输光还折寿。收益上限最高。
+              10% 赢（收回最多 {formatMoney(GAMBLE_WIN_CAP)} 含本金），90%
+              输光还折寿。
             </span>
             <div className="stake-grid">
               {GAMBLE_STAKES.map((stake) => {

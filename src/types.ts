@@ -11,7 +11,7 @@ export type GamePhase =
 
 export type TorchMode = 'farm_gear' | 'hire_boost' | 'train_char' | 'gamble_card'
 export type HireTier = 'cheap' | 'mid' | 'pro'
-export type GambleStake = 3000 | 10000 | 30000 | 80000
+export type GambleStake = 3000 | 8000 | 15000 | 25000
 
 export type EndingId =
   | 'ending_marriage_success'

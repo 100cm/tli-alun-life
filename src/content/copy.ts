@@ -47,12 +47,14 @@ export const CONFIRM_HINTS: Partial<Record<ActionId, string>> = {
   labor_hire_boost: '花钱买号代练，短期内搬砖收益提高，但伤体面。',
   labor_train_char:
     '肝角色等级。角色越强，挖装与赌卡期望越高。有等级上限，满级后无法再练。',
-  labor_gamble_card: '十赌九输。赢了暴富，输了血本无归还可能折寿。',
+  labor_gamble_card:
+    '十赌九输。赢时收回含本金最多 ¥10 万；输了血本无归还可能折寿。',
   labor_grind_week:
     '怒肝一周：基础 ¥3,000 × 收益乘区。约 10% 概率肝出极品道具（≈一千块）。稳，费精力。',
   labor_repair_car:
     '帮别人修车：答对《火炬之光：无限》题即修好，固定赚 ¥300；答错不扣钱。每周有次数上限。',
-  side_hustle: '酬劳尚可，损耗体面，且可能传入她耳中。',
+  side_hustle:
+    '酬劳尚可，但掉体面、掉健康；接得越多伤身越重，还可能传入她耳中。',
   world_cup_lottery:
     '世界杯知识竞猜：答对 +¥1000，答错 -¥500。每周有次数上限，需至少持有 ¥500。',
   chat_wechat: '免费回心情；吹牛可能掉好感。每周有次数上限。',

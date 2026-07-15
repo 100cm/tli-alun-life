@@ -21,6 +21,14 @@ export const TORCH_MIN_MOOD = 20
 /** 火炬游戏角色等级上限（提升角色 / 经验均不可超过） */
 export const TORCH_CHAR_LEVEL_CAP = 20
 
+/**
+ * 夜班礼仪顾问（卖屁股）：健康损耗随累计次数递增
+ * 第 n 次（n 从 1 起）：base + (n-1)*step，封顶 cap
+ */
+export const SIDE_HUSTLE_HEALTH_BASE = 6
+export const SIDE_HUSTLE_HEALTH_STEP = 2
+export const SIDE_HUSTLE_HEALTH_CAP = 28
+
 /** 零时间玩法：每周次数上限（按 globalWeek 计数） */
 export const CHAT_PER_WEEK = 3
 /** 世界杯体彩：每周 1 次 */

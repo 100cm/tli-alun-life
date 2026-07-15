@@ -56,7 +56,7 @@ const SUB: Partial<Record<ActionId, string>> = {
   work_normal: `4周·约${(WORK_NORMAL_BASE / 1000).toFixed(0)}k`,
   work_overtime: `4周·约${(WORK_OVERTIME_BASE / 1000).toFixed(0)}k`,
   labor_torch: '子玩法',
-  side_hustle: '体面风险',
+  side_hustle: '伤身递增',
   invest: '略正期望',
   world_cup_lottery: '对+1000',
   rest_home: '回血+心',

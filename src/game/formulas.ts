@@ -7,6 +7,9 @@ import type {
   SaveGame,
 } from '../types'
 import {
+  SIDE_HUSTLE_HEALTH_BASE,
+  SIDE_HUSTLE_HEALTH_CAP,
+  SIDE_HUSTLE_HEALTH_STEP,
   STAGE_THRESHOLDS,
   TORCH_CHAR_LEVEL_CAP,
   WEEKLY_LIVING_BASE,
@@ -182,6 +185,19 @@ export function formatMoney(n: number) {
   return `¥${v.toLocaleString('zh-CN')}`
 }
 
+/**
+ * 夜班礼仪顾问健康损耗。
+ * @param timesAlreadyDone 本局已做过的次数（本次结算前）
+ */
+export function sideHustleHealthLoss(timesAlreadyDone: number): number {
+  const n = Math.max(0, Math.floor(timesAlreadyDone))
+  // 第 1 次 base，之后每次 +step
+  return Math.min(
+    SIDE_HUSTLE_HEALTH_CAP,
+    SIDE_HUSTLE_HEALTH_BASE + n * SIDE_HUSTLE_HEALTH_STEP,
+  )
+}
+
 /** 火炬收益总乘区：角色等级 + 装备战力 + 代练 + 技能 + 现实装备 + 心情 */
 export function torchPayMul(state: SaveGame): number {
   const t = state.torch ?? {
@@ -272,7 +288,18 @@ export const HIRE_TIERS = {
 } as const
 
 export const FARM_INVEST = 2500
-export const GAMBLE_STAKES = [3000, 10000, 30000, 80000] as const
+/** 赌卡可选注额（最高注下调，避免单次爆出天文数字） */
+export const GAMBLE_STAKES = [3000, 8000, 15000, 25000] as const
+/** 赌卡获胜时收回金额上限（含本金），最多 10 万 */
+export const GAMBLE_WIN_CAP = 100_000
+
+/** 赌卡赢时收回金额（含本金），受乘区影响但封顶 */
+export function gambleWinPrize(stake: number, torchMul: number): number {
+  const raw = Math.floor(stake * (5 + torchMul * 2))
+  // 至少拿回本金的一点甜头（若未触顶）
+  const floored = Math.max(stake + Math.floor(stake * 0.5), raw)
+  return Math.min(GAMBLE_WIN_CAP, floored)
+}
 
 /** 理财本金档位 */
 export const INVEST_PRINCIPAL: Record<'safe' | 'mid' | 'hot', number> = {

@@ -71,6 +71,8 @@ import {
 } from './constants'
 import {
   FARM_INVEST,
+  GAMBLE_STAKES,
+  GAMBLE_WIN_CAP,
   HIRE_TIERS,
   INVEST_PRINCIPAL,
   aggregateEquipMods,
@@ -80,11 +82,13 @@ import {
   effectiveDignity,
   effectiveWorkPay,
   ensureTorch,
+  gambleWinPrize,
   gainTorchXp,
   isSocialAllowed,
   refreshDebtStress,
   refreshSocialDignityLock,
   rollInvestRoi,
+  sideHustleHealthLoss,
   skillLevelFromCounter,
   stageRank,
   torchPayMul,
@@ -646,7 +650,7 @@ export function canPerform(
       if (state.player.mood < TORCH_MIN_MOOD)
         return { ok: false, reason: `心情≥${TORCH_MIN_MOOD} 才能赌卡` }
       const stake = params.gambleStake ?? 3000
-      if (![3000, 10000, 30000, 80000].includes(stake))
+      if (!(GAMBLE_STAKES as readonly number[]).includes(stake))
         return { ok: false, reason: '无效注额' }
       if (state.player.money < stake) return { ok: false, reason: '现金不足' }
       if (state.player.health < 25) return { ok: false, reason: '健康≥25 才能赌卡' }
@@ -851,20 +855,23 @@ export function previewAction(
     case 'labor_gamble_card': {
       const stake = params.gambleStake ?? 3000
       const mul = torchPayMul(state)
-      const winPay = Math.floor(stake * (9 + mul * 3))
+      const winPay = gambleWinPrize(stake, mul)
       weeksNormal = 1
       weeksBurn = 1
-      moneyDelta = `注 ${stake} → 10% 赢约 +${winPay} / 90% 输光`
+      moneyDelta = `注 ${stake} → 10% 收回约 ¥${winPay.toLocaleString()} / 90% 输光`
       healthDelta = '输：-8 / 赢：-2'
       energyDelta = `-${Math.floor(20 * mods.energyCostMul)}`
-      notes.push('十赌九输，赢时仍可能折寿 1 周')
+      notes.push(`十赌九输；赢时收回上限 ¥${GAMBLE_WIN_CAP.toLocaleString()}（含本金）`)
+      notes.push('赢时仍可能折寿 1 周')
       break
     }
     case 'side_hustle': {
       weeksNormal = 2
       const pay = Math.floor(12000 * (1 + effectiveCharm(state) * 0.003))
+      const times = state.stats.sideHustleCount ?? 0
+      const hLoss = sideHustleHealthLoss(times)
       moneyDelta = `+${pay}`
-      healthDelta = '-6'
+      healthDelta = `-${hLoss}`
       dignityDelta = '-8'
       energyDelta = `-${Math.floor(20 * mods.energyCostMul)}`
       let chance = 0.18
@@ -875,7 +882,8 @@ export function previewAction(
       chance += recent * 0.06
       chance = Math.min(0.55, chance)
       exposeChance = `${Math.round(chance * 100)}%`
-      notes.push(`${SIDE_HUSTLE_NAME}：可能被小美知道`)
+      notes.push(`${SIDE_HUSTLE_NAME}：第 ${times + 1} 次，健康 -${hLoss}（越卖伤越多）`)
+      notes.push('可能被小美知道')
       break
     }
     case 'invest': {
@@ -1567,29 +1575,36 @@ export function performAction(
       const mul = torchPayMul(state)
       const win = rng.next() < 0.1 // 十赌九输
       if (win) {
-        const prize = Math.floor(stake * (9 + mul * 3))
+        const prize = gambleWinPrize(stake, mul)
+        const capped = prize >= GAMBLE_WIN_CAP
         state.player.money += prize
-        state.stats.totalEarned += prize - stake
+        state.stats.totalEarned += Math.max(0, prize - stake)
         state.player.health -= 2
         state.player.mood += 10
         state.stats.gambleWins += 1
         consumeTorchBoost(state, toasts)
         gainTorchXp(state, 6, toasts)
-        toasts.push(`赌卡暴击！押 ¥${stake} 收回 ¥${prize}（含本金）`)
+        toasts.push(
+          `赌卡暴击！押 ¥${stake.toLocaleString()} 收回 ¥${prize.toLocaleString()}（含本金${capped ? '，已达上限' : ''}）`,
+        )
         const tip = maybeQuip(QUIP.gamble_win, rng.next(), 0.9)
         if (tip) toasts.push(tip)
         advanceTime(state, 1, toasts)
         tryCatchSick(state, rng, toasts, 0.06)
         actionResult = {
           title: '赌卡 · 暴击！',
-          summary: tip || `十赌一赢，你就是那一。收回 ¥${prize.toLocaleString()}`,
+          summary: capped
+            ? `欧了，但单次赢取封顶 ¥${GAMBLE_WIN_CAP.toLocaleString()}。`
+            : tip || `十赌一赢。收回 ¥${prize.toLocaleString()}`,
           kind: 'gain',
           rows: [
             row('押注', fmtSignedMoney(-stake), 'bad'),
             row('收回', fmtSignedMoney(prize), 'good'),
             row('净赚', fmtSignedMoney(prize - stake), 'gold'),
+            row('单次上限', `¥${GAMBLE_WIN_CAP.toLocaleString()}`, 'muted'),
             row('当前现金', `¥${Math.floor(state.player.money).toLocaleString('zh-CN')}`, 'gold'),
           ],
+          tips: capped ? ['已触发赌卡赢取上限（含本金最多 10 万）'] : undefined,
         }
       } else {
         const hLoss = Math.max(
@@ -1627,9 +1642,11 @@ export function performAction(
       const weekBefore = state.globalWeek
       const pay = Math.floor(12000 * (1 + effectiveCharm(state) * 0.003))
       const digBefore = effectiveDignity(state)
+      const timesDone = state.stats.sideHustleCount ?? 0
+      const healthLoss = sideHustleHealthLoss(timesDone)
       state.player.money += pay
       state.stats.totalEarned += pay
-      state.player.health -= 6
+      state.player.health -= healthLoss
       spendEnergy(state, 20)
       state.player.dignity -= 8
       state.player.mood -= 5
@@ -1638,7 +1655,13 @@ export function performAction(
         state.sideHustleHistoryWeeks = state.sideHustleHistoryWeeks.slice(-52)
       }
       state.stats.sideHustleCount += 1
-      toasts.push(`${SIDE_HUSTLE_NAME} +¥${pay}`)
+      const timesNow = state.stats.sideHustleCount
+      toasts.push(
+        `${SIDE_HUSTLE_NAME} +¥${pay}（第 ${timesNow} 次，健康 -${healthLoss}）`,
+      )
+      if (healthLoss >= 16) {
+        toasts.push('身子越来越扛不住了……再接这活很危险。')
+      }
       const tip = maybeQuip(QUIP.side_hustle, rng.next(), 0.9)
       if (tip) toasts.push(tip)
 
@@ -1652,9 +1675,11 @@ export function performAction(
       exposeChance += recent * 0.06
       exposeChance = Math.min(0.65, exposeChance)
 
+      // 伤身越多，越容易生病
+      const sickChance = Math.min(0.28, 0.08 + healthLoss * 0.008)
       advanceTime(state, 2, toasts)
       state.cooldowns.side_hustle = state.globalWeek + 2
-      tryCatchSick(state, rng, toasts, 0.1)
+      tryCatchSick(state, rng, toasts, sickChance)
 
       let exposed = false
       let affLoss = 0
@@ -1678,19 +1703,29 @@ export function performAction(
         title: `${SIDE_HUSTLE_NAME} · 结账`,
         summary: exposed
           ? '钱到手了，但风言风语也到手了。'
-          : tip || '夜班辛苦费到账，体面打了折。',
-        kind: exposed ? 'mixed' : 'gain',
+          : tip ||
+            `第 ${timesNow} 次夜班：钱进账，身子又掏空一截。`,
+        kind: exposed || healthLoss >= 12 ? 'mixed' : 'gain',
         rows: [
           row('收入', fmtSignedMoney(pay), 'good'),
-          row('健康', '-6', 'bad'),
+          row('本局第几次', `${timesNow}`, 'muted'),
+          row('健康', fmtSigned(-healthLoss), 'bad'),
           row('体面', '-8', 'bad'),
           row('心情', exposed ? '-15' : '-5', 'bad'),
           ...(exposed
             ? [row('好感', fmtSigned(affLoss), 'bad')]
             : []),
+          row(
+            '当前健康',
+            `${Math.max(0, Math.floor(state.player.health))}`,
+            state.player.health < 30 ? 'bad' : 'muted',
+          ),
           row('当前现金', `¥${Math.floor(state.player.money).toLocaleString('zh-CN')}`, 'gold'),
         ],
-        tips: exposed ? ['兼职传闻已传到小美那边'] : undefined,
+        tips: [
+          ...(exposed ? ['兼职传闻已传到小美那边'] : []),
+          `健康损耗随接活次数递增（下次预计 -${sideHustleHealthLoss(timesNow)}）`,
+        ],
       }
       break
     }
