@@ -1,7 +1,10 @@
 import type { SaveGame } from '../types'
 import { AGE_START } from './constants'
 
-export function createNewGame(seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0): SaveGame {
+export function createNewGame(
+  seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0,
+  opts: { lifeIndex?: number } = {},
+): SaveGame {
   return {
     schemaVersion: 1,
     savedAt: new Date().toISOString(),
@@ -90,6 +93,8 @@ export function createNewGame(seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0)
       gambleWins: 0,
       gambleLosses: 0,
       rechargeCount: 0,
+      lifeIndex: Math.max(1, opts.lifeIndex ?? 1),
+      endingRecorded: false,
     },
     cooldowns: {},
     eventCooldowns: {},

@@ -19,6 +19,8 @@ function migrate(data: SaveGame): SaveGame {
     data.stats.gambleWins ??= 0
     data.stats.gambleLosses ??= 0
     data.stats.rechargeCount ??= 0
+    data.stats.lifeIndex ??= 1
+    data.stats.endingRecorded ??= false
   }
   if (data.player && data.player.energyMax == null) {
     data.player.energyMax = 100

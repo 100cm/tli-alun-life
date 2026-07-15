@@ -84,6 +84,15 @@ export function AssetsPanel({ className = '' }: { className?: string }) {
           </span>
         </div>
         <div className="slot-row">
+          <span className="slot-name">轮回</span>
+          <span style={{ color: 'var(--accent)', fontWeight: 600 }}>
+            第 {Math.max(1, state.stats.lifeIndex ?? 1)} 世
+            {(state.stats.lifeIndex ?? 1) > 1
+              ? ` · 已重生 ${(state.stats.lifeIndex ?? 1) - 1} 次`
+              : ' · 首世'}
+          </span>
+        </div>
+        <div className="slot-row">
           <span className="slot-name">战绩</span>
           <span>
             送礼{state.stats.giftCount} 兼职{state.stats.sideHustleCount} 赌

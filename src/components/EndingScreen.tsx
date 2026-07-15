@@ -1,6 +1,10 @@
 import { BG, CHAR } from '../content/assets'
 import { ENDING_COPY } from '../game/constants'
 import { formatMoney } from '../game/formulas'
+import {
+  formatRebirthSummary,
+  loadMeta,
+} from '../game/meta'
 import { useGameStore } from '../store/gameStore'
 
 export function EndingScreen() {
@@ -9,18 +13,20 @@ export function EndingScreen() {
   const backToTitle = useGameStore((s) => s.backToTitle)
   if (!state?.endingId) return null
   const copy = ENDING_COPY[state.endingId]
-  const bg =
-    state.endingId === 'ending_marriage_success'
-      ? BG.wedding
-      : state.endingId === 'ending_health_collapse'
-        ? BG.hospital
-        : BG.title
-  const face =
-    state.endingId === 'ending_marriage_success'
-      ? CHAR.alunHappy
-      : state.endingId === 'ending_health_collapse'
-        ? CHAR.alunSick
-        : CHAR.alunDefault
+  const lifeIndex = Math.max(1, state.stats.lifeIndex ?? 1)
+  const rebirths = lifeIndex - 1
+  const meta = loadMeta()
+  const married = state.endingId === 'ending_marriage_success'
+  const bg = married
+    ? BG.wedding
+    : state.endingId === 'ending_health_collapse'
+      ? BG.hospital
+      : BG.title
+  const face = married
+    ? CHAR.alunHappy
+    : state.endingId === 'ending_health_collapse'
+      ? CHAR.alunSick
+      : CHAR.alunDefault
 
   return (
     <div
@@ -36,6 +42,32 @@ export function EndingScreen() {
         <h1>{copy.title}</h1>
         <p>{copy.body}</p>
         <div className="ending-stats">
+          <div
+            style={{
+              color: married ? 'var(--pink)' : 'var(--accent)',
+              fontWeight: 700,
+            }}
+          >
+            {married
+              ? formatRebirthSummary(lifeIndex)
+              : `本世为第 ${lifeIndex} 世 · 已重生 ${rebirths} 次（轮回未圆满）`}
+          </div>
+          {married && meta.bestLifeIndex != null && (
+            <div>
+              历史最快通关：第 {meta.bestLifeIndex} 世
+              {meta.totalMarriages > 1
+                ? ` · 累计喜结 ${meta.totalMarriages} 次`
+                : ''}
+            </div>
+          )}
+          {!married && meta.totalMarriages > 0 && (
+            <div>
+              档案：曾通关 {meta.totalMarriages} 次
+              {meta.bestLifeIndex != null
+                ? ` · 最快第 ${meta.bestLifeIndex} 世`
+                : ''}
+            </div>
+          )}
           <div>终局年龄：{state.player.ageYears} 岁 · 第 {state.globalWeek} 周</div>
           <div>
             现金 {formatMoney(state.player.money)} · 彩礼池{' '}

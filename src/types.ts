@@ -149,6 +149,13 @@ export interface RunStats {
   gambleLosses: number
   /** 本局已尝试充值次数（上限见 RECHARGE_MAX） */
   rechargeCount: number
+  /**
+   * 本世编号（轮回体系，从 1 起）
+   * 跨局档案在 meta 中，单局存档记录「这是第几世」
+   */
+  lifeIndex: number
+  /** 是否已把本局结局写入轮回档案（防重复计数） */
+  endingRecorded: boolean
 }
 
 /** 充值弹窗结果 */

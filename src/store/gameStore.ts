@@ -17,6 +17,7 @@ import {
   tryRecharge,
 } from '../game/engine'
 import { createNewGame } from '../game/initialState'
+import { beginNewLife, loadMeta, recordEnding } from '../game/meta'
 import { clearSave, hasSave, loadGame, saveGame } from '../game/save'
 import type {
   ActionId,
@@ -105,8 +106,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
   newGame: () => {
     clearSave()
-    const state = createNewGame()
+    const lifeIndex = beginNewLife()
+    const state = createNewGame(undefined, { lifeIndex })
     saveGame(state)
+    const rebirths = Math.max(0, lifeIndex - 1)
     set({
       state,
       logs: [],
@@ -119,7 +122,12 @@ export const useGameStore = create<GameStore>((set, get) => ({
       brideModal: null,
       hasSave: true,
     })
-    get().pushLogs(['新的人生开始了。先打工攒点钱吧。', '大约两周后，命运会安排一场相遇…'])
+    get().pushLogs([
+      rebirths <= 0
+        ? '第 1 世开启。先打工攒点钱吧。'
+        : `第 ${lifeIndex} 世开启（已重生 ${rebirths} 次）。轮回继续…`,
+      '大约两周后，命运会安排一场相遇…',
+    ])
   },
 
   continueGame: () => {
@@ -164,9 +172,19 @@ export const useGameStore = create<GameStore>((set, get) => ({
       get().pushLogs([result.reason])
       return
     }
-    saveGame(result.state)
+    let next = result.state
+    // 结局写入轮回档案（每局只记一次）
+    if (next.endingId && !next.stats.endingRecorded) {
+      const lifeIndex = next.stats.lifeIndex ?? 1
+      recordEnding(lifeIndex, next.endingId)
+      next = {
+        ...next,
+        stats: { ...next.stats, endingRecorded: true },
+      }
+    }
+    saveGame(next)
     set({
-      state: result.state,
+      state: next,
       confirm: null,
       investResult: result.investResult ?? null,
       eventResult: result.eventResult ?? get().eventResult,
